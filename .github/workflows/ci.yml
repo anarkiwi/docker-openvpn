@@ -36,3 +36,13 @@ jobs:
           out=$(docker run --rm --entrypoint openvpn docker-openvpn:test --version 2>&1 || true)
           echo "$out"
           echo "$out" | grep -qi "OpenVPN 2"
+
+  ci:
+    if: always()
+    needs: [lint, build-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
